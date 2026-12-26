@@ -11,7 +11,7 @@ export async function registerUser(name, firebase_uid, email) {
   );
 
   if (result.rowCount === 1) {
-    return { "success": true, "message": "User registered successfully." };
+    return { "success": true, "message": "User registered successfully.", "user_id": result.rows[0].id };
   }
   return { "success": false, "message": "User already exists." };
 }
