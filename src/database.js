@@ -4,9 +4,9 @@ const { Pool } = pg;
 let pool;
 
 export function createConnectionString(env = process.env) {
-  const rawUrl = env.DB_URL?.trim();
+  const rawUrl = (env.DB_URL || env.DATABASE_URL)?.trim();
   if (!rawUrl) {
-    throw new Error("DB_URL must be set to connect to PostgreSQL.");
+    throw new Error("DB_URL or DATABASE_URL must be set to connect to PostgreSQL.");
   }
 
   let url;
