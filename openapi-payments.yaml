@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: Payments API
+  version: 1.0.0
+  description: |
+    user_id is caller-supplied for scoping. Authentication is not implemented.
+servers:
+  - url: http://localhost:3000
+paths:
+  /payments:
+    get:
+      summary: List a user's payment history and upcoming dues
+      description: Payments are ordered by due date and include their commitment title and type.
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Payments for the selected user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/ServerError"
+components:
+  responses:
+    BadRequest:
+      description: A valid user_id is required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        commitment_id:
+          type: integer
+        installment_number:
+          type: [integer, "null"]
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+        paid_amount:
+          type: string
+        paid_date:
+          type: [string, "null"]
+          format: date
+        payment_method:
+          type: [string, "null"]
+        transaction_reference:
+          type: [string, "null"]
+        notes:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [PENDING, PAID, PARTIALLY_PAID, SKIPPED, CANCELLED]
+        created_at:
+          type: [string, "null"]
+          format: date-time
+        updated_at:
+          type: [string, "null"]
+          format: date-time
+        commitment_title:
+          type: string
+        commitment_type:
+          type: string
+          enum: [EMI, RECURRING]
+      required:
+        - id
+        - commitment_id
+        - due_date
+        - amount
+        - paid_amount
+        - status
+        - commitment_title
+        - commitment_type
