@@ -14,6 +14,7 @@ tags:
   - name: Categories
   - name: Commitments
   - name: Payments
+  - name: Dashboard
 paths:
   /health:
     get:
@@ -58,12 +59,14 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [success, message]
+                required: [success, message, user_id]
                 properties:
                   success:
                     type: boolean
                   message:
                     type: string
+                  user_id:
+                    type: integer
         "400":
           $ref: "#/components/responses/BadRequest"
         "500":
@@ -291,6 +294,37 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Get a user's dashboard summary
+      description: |
+        Amounts cover active commitments' scheduled payments due in the selected calendar month,
+        except overdue_amount, which includes overdue balances from that month. upcoming_count
+        counts unpaid or partially paid schedules due from today through the end of that month.
+        Commitment counts use the current commitment status.
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: month
+          in: query
+          required: false
+          description: Valid calendar month in MM-YYYY format; defaults to the current month.
+          schema:
+            type: string
+            pattern: "^(0[1-9]|1[0-2])-[0-9]{4}$"
+            example: "07-2026"
+      responses:
+        "200":
+          description: Dashboard summary for the selected user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
         "400":
           $ref: "#/components/responses/BadRequest"
         "500":
@@ -575,3 +609,47 @@ components:
         - status
         - commitment_title
         - commitment_type
+    Dashboard:
+      type: object
+      properties:
+        total_commitment_amount:
+          type: number
+          format: double
+          description: Scheduled amount for the selected calendar month.
+        paid_amount:
+          type: number
+          format: double
+          description: Amount paid toward the selected month's schedules.
+        pending_amount:
+          type: number
+          format: double
+          description: Unpaid balance for the selected month's schedules.
+        overdue_amount:
+          type: number
+          format: double
+          description: Unpaid overdue balance for schedules due in the selected month.
+        paid_percentage:
+          type: number
+          format: double
+          description: Percentage of the selected month's total commitment amount that has been paid, rounded to two decimals.
+        active_emis_count:
+          type: integer
+        recurring_count:
+          type: integer
+          description: Number of active recurring commitments.
+        upcoming_count:
+          type: integer
+          description: Unpaid or partially paid schedules due from today through the end of the selected month.
+        completed_count:
+          type: integer
+          description: Number of commitments with COMPLETED status.
+      required:
+        - total_commitment_amount
+        - paid_amount
+        - pending_amount
+        - overdue_amount
+        - paid_percentage
+        - active_emis_count
+        - recurring_count
+        - upcoming_count
+        - completed_count

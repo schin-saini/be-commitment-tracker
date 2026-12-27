@@ -29,12 +29,14 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [success, message]
+                required: [success, message, user_id]
                 properties:
                   success:
                     type: boolean
                   message:
                     type: string
+                  user_id:
+                    type: integer
         "400":
           $ref: "#/components/responses/BadRequest"
         "500":
