@@ -26,7 +26,7 @@ paths:
         - name: month
           in: query
           required: false
-          description: Valid calendar month in MM-YYYY format; defaults to the current month.
+          description: Valid calendar month in MM-YYYY format; missing, empty, or invalid values default to the current month.
           schema:
             type: string
             pattern: "^(0[1-9]|1[0-2])-[0-9]{4}$"
@@ -45,7 +45,7 @@ paths:
 components:
   responses:
     BadRequest:
-      description: A valid user_id and optional month in MM-YYYY format are required
+      description: A valid user_id is required
       content:
         application/json:
           schema:

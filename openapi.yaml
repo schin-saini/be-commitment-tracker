@@ -313,7 +313,7 @@ paths:
         - name: month
           in: query
           required: false
-          description: Valid calendar month in MM-YYYY format; defaults to the current month.
+          description: Valid calendar month in MM-YYYY format; missing, empty, or invalid values default to the current month.
           schema:
             type: string
             pattern: "^(0[1-9]|1[0-2])-[0-9]{4}$"

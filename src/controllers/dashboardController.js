@@ -6,14 +6,14 @@ function parsePositiveInteger(value) {
 }
 
 function parseMonth(value) {
-  if (value === undefined) return null;
-  if (typeof value !== "string") return undefined;
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string") return null;
 
   const match = /^(0[1-9]|1[0-2])-(\d{4})$/.exec(value);
-  if (!match) return undefined;
+  if (!match) return null;
 
   const [, month, year] = match;
-  if (Number(year) === 0) return undefined;
+  if (Number(year) === 0) return null;
 
   const nextMonth = Number(month) === 12 ? 1 : Number(month) + 1;
   const nextYear = Number(month) === 12 ? Number(year) + 1 : Number(year);
@@ -32,9 +32,6 @@ export function createDashboardController({
       const month = parseMonth(req.query.month);
       if (!userId) {
         return res.status(400).json({ error: "A valid user_id is required." });
-      }
-      if (month === undefined) {
-        return res.status(400).json({ error: "month must be a valid month in MM-YYYY format." });
       }
 
       try {

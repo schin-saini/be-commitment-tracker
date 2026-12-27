@@ -66,23 +66,23 @@ test("dashboard rejects invalid user IDs without querying", async () => {
   assert.equal(queried, false);
 });
 
-test("dashboard rejects months outside MM-YYYY format without querying", async () => {
-  let queried = false;
+test("dashboard defaults to the current month when month is empty or invalid", async () => {
+  const queryArgs = [];
   const controller = createDashboardController({
-    async query() {
-      queried = true;
-      return { rows: [] };
+    async query(...args) {
+      queryArgs.push(args);
+      return { rows: [{}] };
     },
   });
-  const res = createResponse();
 
-  await controller.get({ query: { user_id: "7", month: "13-2026" } }, res);
+  for (const month of ["", "13-2026", "not-a-month", "01-0000"]) {
+    const res = createResponse();
+    await controller.get({ query: { user_id: "7", month } }, res);
 
-  assert.equal(res.statusCode, 400);
-  assert.deepEqual(res.body, {
-    error: "month must be a valid month in MM-YYYY format.",
-  });
-  assert.equal(queried, false);
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(queryArgs.at(-1)[1], [7, null, null]);
+  }
+  assert.equal(queryArgs.length, 4);
 });
 
 test("dashboard defaults to the current month when month is omitted", async () => {
